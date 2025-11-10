@@ -1,0 +1,46 @@
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import AforeForm from './components/AforeForm'; //pantalla 1
+import Popupubicacion from './components/Popupubicacion'; //pantalla 2 (pop up)
+import InicioTramite from './components/InicioTramite'; //pantalla 3 (inicio del trámite)
+import TerminosYCondiciones from './components/TerminosYCondiciones'; //pantalla 4 (términos y condiciones para que el usuario los lea y acepte)
+import ModalAvisoTerminos from './components/ModalAvisoTerminos'; //pantalla con pop up para términos y condiciones 
+import AvisoPrivacidad from './components/AvisoPrivacidad'; //pantalla para el aviso de privacidad
+import ModalAvisoPrivacidad from './components/ModalAvisoPrivacidad'; //pantalla con pop up para aviso de privacidad
+import CurpInvalida from './components/CurpInvalida'; //pantalla con pop up para indicar si la curp ingresada por el usuario es inválida
+import ConfirmacionDatos from './components/ConfirmacionDatos'; //pantalla de confirmación de datos
+import CorreccionDatos from './components/CorreccionDatos'; //pantalla de correccion de datos por si el usuario lo requiere
+import ConfirmacionCorreccion from './components/ConfirmacionCorreccion'; //pantalla para que el usuario confirme si su info corregida ahora si es correcta
+import RecomendacionesVideo from './components/RecomendacionesVideo'; //pantalla para que el usuario vea las recomendaciones para grabar el video
+import VideoAutenticacion from './components/VideoAutenticacion'; //pantalla para que el usuario se prepare para grabar el video de consentimiento
+import GrabarVideo from "./components/GrabarVideo";
+import PrevisualizarVideo from "./components/PrevisualizarVideo";
+import TramiteRealizado from "./components/TramiteRealizado";
+
+const App = () => {
+  return (
+    <Router>
+      <Routes>
+        <Route path="/" element={<AforeForm />} /> 
+        <Route path="/ubicacion" element={<Popupubicacion />} />
+        <Route path="/tramite" element={<InicioTramite />} />
+        <Route path="/terminos" element={<TerminosYCondiciones />} />
+        <Route path="/aviso-terminos" element={<ModalAvisoTerminos />} />
+        <Route path="/privacidad" element={<AvisoPrivacidad />} />
+        <Route path="/aviso-privacidad" element={<ModalAvisoPrivacidad />} />
+        <Route path="/curp-invalida" element={<CurpInvalida />} />
+        <Route path="/confirmacion" element={<ConfirmacionDatos />} />
+        <Route path="/correccion" element={<CorreccionDatos />} />
+        <Route path="/confirmacion-correccion" element={<ConfirmacionCorreccion />} />
+        <Route path="/recomendaciones-video" element={<RecomendacionesVideo />} />
+        <Route path="/video-autenticacion" element={<VideoAutenticacion />} />
+        <Route path="/grabar-video" element={<GrabarVideo />} />
+        <Route path="/previsualizar" element={<PrevisualizarVideo />} />
+        <Route path="/final" element={<TramiteRealizado />} />
+      </Routes>
+    </Router>
+  );
+}
+
+export default App;
+
