@@ -82,7 +82,7 @@ const AforeForm = () => {
           }}
         >
           <img
-            src="/ubicacion.png"
+            src="/ubicacion.svg"
             alt="Permitir ubicación"
             style={{
               width: '250px',
