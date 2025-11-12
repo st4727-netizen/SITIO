@@ -15,3 +15,8 @@ export const uploadVideo = async (file: Blob) => {
   console.log("Mock Response:", response.data);
   return response.data;
 };
+
+export const dae = async () => {
+  const response = await http.get("/upload");
+  return response.data;
+};
