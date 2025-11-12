@@ -75,7 +75,7 @@ const InicioTramite = () => {
   return (
     <div
       style={{
-        
+        backgroundColor: "#021a72",
         minHeight: "100vh",
         display: "flex",
         justifyContent: "center",
@@ -221,7 +221,7 @@ const InicioTramite = () => {
         <button
           onClick={handleSubmit}
           style={{
-            
+            backgroundColor: "#021a72",
             color: "#fff",
             border: "none",
             width: "100%",
