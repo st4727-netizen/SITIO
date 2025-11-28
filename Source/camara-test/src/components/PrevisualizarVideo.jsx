@@ -1,42 +1,61 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import { subirVideoConsentimiento } from '../api/video';
 
 const PrevisualizarVideo = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const videoURL = location.state?.videoURL;
+
   const videoBlob = location.state?.videoBlob;
+  const [videoURL, setVideoURL] = useState(location.state?.videoURL || null);
+
+  // 🔹 Crear blob URL seguro
+  useEffect(() => {
+    if (videoBlob) {
+      const url = URL.createObjectURL(videoBlob);
+      setVideoURL(url);
+      return () => URL.revokeObjectURL(url); // liberar memoria al desmontar
+    }
+  }, [videoBlob]);
 
   const handleVolver = () => {
     navigate('/grabar-video');
   };
 
   const handleContinuar = async () => {
-    if (!videoBlob) {
-      alert('No hay video para enviar');
-      return;
-    }
+  try {
+    const idSolicitud = localStorage.getItem('idSolicitud');
+    if (!idSolicitud) throw new Error('No hay idSolicitud en localStorage');
+    if (!videoBlob) throw new Error('No hay video disponible para subir');
 
-    try {
-      const formData = new FormData();
-      formData.append('video', videoBlob, 'videoAfore.mp4');
+    // 🔹 Convertir Blob → File
+    const archivo = new File([videoBlob], "video_consentimiento.mp4", {
+      type: "video/mp4",
+    });
 
-      const response = await fetch('http://localhost:8000/upload', {
-        method: 'POST',
-        body: formData,
-      });
+    // 1️⃣ Subir video
+    await subirVideoConsentimiento(archivo, idSolicitud);
+    console.log('✅ Video subido correctamente');
 
-      if (!response.ok) {
-        throw new Error('Error al subir el video');
-      }
+    // 2️⃣ Actualizar estatus
+    await axios.put(
+      `http://localhost:8082/solicitudes/${idSolicitud}`,
+      { idEstatus: 2 },
+      { headers: { 'Content-Type': 'application/json' } }
+    );
+    console.log('✅ Estatus actualizado a 2 (finalizado)');
 
-      console.log('✅ Video subido correctamente');
-      navigate('/final');
-    } catch (error) {
-      console.error('❌ Error al subir el video:', error);
-      alert('Error de conexión con el servidor');
-    }
-  };
+    // 3️⃣ Navegar
+    navigate('/final', {
+      state: { idSolicitud }
+    });
+
+  } catch (error) {
+    console.error('Error al continuar:', error);
+  }
+};
+
 
   return (
     <div style={styles.container}>
@@ -123,4 +142,5 @@ const styles = {
 };
 
 export default PrevisualizarVideo;
+
 

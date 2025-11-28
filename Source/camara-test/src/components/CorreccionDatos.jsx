@@ -1,148 +1,239 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { crearCorreccion } from "../api/correcciones";
+import { actualizarCliente } from '../api/clientes';
 
 const CorreccionDatos = () => {
   const navigate = useNavigate();
 
+  const [curp, setCurp] = useState('');
+  const [nombre, setNombre] = useState('');
+  const [paterno, setPaterno] = useState('');
+  const [materno, setMaterno] = useState('');
+  const [correo, setCorreo] = useState('');
+  const [telefono, setTelefono] = useState('');
+
+  // ✅ Validación del formulario
+  const isFormValid =
+    curp.trim() !== '' &&
+    nombre.trim() !== '' &&
+    paterno.trim() !== '' &&
+    materno.trim() !== '' &&
+    correo.trim() !== '' &&
+    telefono.trim() !== '';
+
+  // ✅ Cargar datos existentes del cliente
+  useEffect(() => {
+    const cliente = JSON.parse(localStorage.getItem("clienteOriginal") || "{}");
+    setCurp(cliente.curp || "");
+    setNombre(cliente.nombre || "");
+    setPaterno(cliente.apellidoPaterno || "");
+    setMaterno(cliente.apellidoMaterno || "");
+    setCorreo(cliente.correo || "");
+    setTelefono(cliente.telefono || "");
+  }, []);
+
+  const handleContinuar = async () => {
+    try {
+      const idCliente = localStorage.getItem("idCliente");
+      const idSolicitud = localStorage.getItem("idSolicitud");
+      const clienteOriginal = JSON.parse(localStorage.getItem("clienteOriginal") || "{}");
+
+      const datosCliente = {
+        curp: curp.toUpperCase(),
+        nombre,
+        apellidoPaterno: paterno,
+        apellidoMaterno: materno,
+        correo,
+        telefono,
+        estado: true
+      };
+
+      console.log("🟡 Actualizando cliente...");
+      await actualizarCliente(idCliente, datosCliente);
+
+      let campoModificado = null;
+      let valorAnterior = null;
+      let valorNuevo = null;
+
+      if (datosCliente.curp !== clienteOriginal.curp) {
+        campoModificado = "curp";
+        valorAnterior = clienteOriginal.curp;
+        valorNuevo = datosCliente.curp;
+      } else if (datosCliente.nombre !== clienteOriginal.nombre) {
+        campoModificado = "nombre";
+        valorAnterior = clienteOriginal.nombre;
+        valorNuevo = datosCliente.nombre;
+      } else if (datosCliente.apellidoPaterno !== clienteOriginal.apellidoPaterno) {
+        campoModificado = "apellidoPaterno";
+        valorAnterior = clienteOriginal.apellidoPaterno;
+        valorNuevo = datosCliente.apellidoPaterno;
+      } else if (datosCliente.apellidoMaterno !== clienteOriginal.apellidoMaterno) {
+        campoModificado = "apellidoMaterno";
+        valorAnterior = clienteOriginal.apellidoMaterno;
+        valorNuevo = datosCliente.apellidoMaterno;
+      } else if (datosCliente.correo !== clienteOriginal.correo) {
+        campoModificado = "correo";
+        valorAnterior = clienteOriginal.correo;
+        valorNuevo = datosCliente.correo;
+      } else if (datosCliente.telefono !== clienteOriginal.telefono) {
+        campoModificado = "telefono";
+        valorAnterior = clienteOriginal.telefono;
+        valorNuevo = datosCliente.telefono;
+      }
+
+      if (campoModificado) {
+        const correccion = {
+          id_solicitud: Number(idSolicitud),
+          campo_modificado: campoModificado,
+          valor_anterior: valorAnterior,
+          valor_nuevo: valorNuevo
+        };
+
+        console.log("📤 Enviando corrección:", correccion);
+        await crearCorreccion(correccion);
+
+        localStorage.setItem("clienteOriginal", JSON.stringify(datosCliente));
+      }
+
+      alert("Datos actualizados ✅");
+      navigate("/correccion-enviada");
+
+    } catch (error) {
+      console.error(error);
+      alert("Ocurrió un error ❌");
+    }
+  };
+
+  const inputStyle = {
+    width: '100%',
+    padding: '10px',
+    marginTop: '5px',
+    borderRadius: '10px',
+    border: '1px solid #c7d3e8',
+    backgroundColor: '#eef3fc',
+    fontSize: '1rem',
+  };
+
   return (
     <div
-      className="d-flex justify-content-center align-items-center"
       style={{
-        backgroundColor: '#00146e',
+        backgroundColor: '#021a72',
         minHeight: '100vh',
-        width: '100%',
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
         padding: '20px',
-        boxSizing: 'border-box',
       }}
     >
       <div
-        className="bg-white text-start shadow"
         style={{
-          maxWidth: '820px',
+          backgroundColor: '#fff',
+          borderRadius: '10px',
+          padding: '40px',
+          maxWidth: '500px',
           width: '100%',
-          borderRadius: '16px',
-          boxShadow: '0 6px 20px rgba(0,0,0,0.2)',
-          padding: 'clamp(20px, 5vw, 60px)',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
+          boxShadow: '0 4px 20px rgba(0,0,0,0.2)',
         }}
       >
-        {/* Texto superior */}
-        <p
-          className="text-dark mb-4"
+        <h2
           style={{
-            fontSize: 'clamp(0.95rem, 2vw, 1.05rem)',
-            lineHeight: '1.7',
-            color: '#000',
+            textAlign: 'center',
+            color: '#021a72',
+            fontSize: '1.8rem',
+            fontWeight: '700',
+            marginBottom: '20px',
           }}
         >
-          Si necesitas solicitar una corrección en tus datos, puedes solicitarla
-          a través de los siguientes medios:
-        </p>
+          Corrige tus datos
+        </h2>
 
-        {/* Bloque gris con contacto de correo y teléfono */}
-        <div
-          className="p-4 mb-4"
+        {/* Inputs */}
+        <div style={{ marginBottom: '20px' }}>
+          <label>CURP</label>
+          <input
+            type="text"
+            value={curp}
+            onChange={(e) => setCurp(e.target.value)}
+            maxLength={18}
+            style={inputStyle}
+          />
+        </div>
+
+        <div style={{ marginBottom: '20px' }}>
+          <label>Nombre</label>
+          <input
+            type="text"
+            value={nombre}
+            onChange={(e) => setNombre(e.target.value)}
+            style={inputStyle}
+          />
+        </div>
+
+        <div style={{ marginBottom: '20px' }}>
+          <label>Apellido Paterno</label>
+          <input
+            type="text"
+            value={paterno}
+            onChange={(e) => setPaterno(e.target.value)}
+            style={inputStyle}
+          />
+        </div>
+
+        <div style={{ marginBottom: '20px' }}>
+          <label>Apellido Materno</label>
+          <input
+            type="text"
+            value={materno}
+            onChange={(e) => setMaterno(e.target.value)}
+            style={inputStyle}
+          />
+        </div>
+
+        <div style={{ marginBottom: '20px' }}>
+          <label>Correo</label>
+          <input
+            type="email"
+            value={correo}
+            onChange={(e) => setCorreo(e.target.value)}
+            style={inputStyle}
+          />
+        </div>
+
+        <div style={{ marginBottom: '30px' }}>
+          <label>Teléfono</label>
+          <input
+            type="tel"
+            value={telefono}
+            onChange={(e) => setTelefono(e.target.value)}
+            style={inputStyle}
+          />
+        </div>
+
+        {/* ✅ Botón deshabilitado hasta que el formulario esté completo */}
+        <button
+          onClick={handleContinuar}
+          disabled={!isFormValid}
           style={{
-            backgroundColor: '#e5e5e5',
-            borderRadius: '8px',
             width: '100%',
-            maxWidth: '500px',
-            margin: '0 auto',
+            backgroundColor: isFormValid ? '#021a72' : '#8ea0c9',
+            color: '#fff',
+            border: 'none',
+            borderRadius: '25px',
+            padding: '12px 0',
+            fontSize: '1rem',
+            fontWeight: '600',
+            cursor: isFormValid ? 'pointer' : 'not-allowed',
+            transition: '0.2s'
           }}
         >
-          <p
-            className="mb-3 d-flex align-items-center justify-content-start"
-            style={{
-              fontSize: 'clamp(1rem, 2.2vw, 1.1rem)',
-              color: '#000',
-            }}
-          >
-            <i
-              className="bi bi-telephone-fill me-3"
-              style={{ fontSize: '1.5rem' }}
-            ></i>
-            <strong>Teléfono:</strong>&nbsp;449 102 8752
-          </p>
-
-          <p
-            className="mb-0 d-flex align-items-center justify-content-start"
-            style={{
-              fontSize: 'clamp(1rem, 2.2vw, 1.1rem)',
-              color: '#000',
-              wordBreak: 'break-word',
-            }}
-          >
-            <i
-              className="bi bi-envelope-fill me-3"
-              style={{ fontSize: '1.5rem' }}
-            ></i>
-            <strong>Correo electrónico:</strong>&nbsp;
-            <a
-              href="mailto:st4727@utr.edu.mx"
-              style={{
-                color: '#00146e',
-                textDecoration: 'none',
-                fontWeight: '500',
-              }}
-            >
-              st4727@utr.edu.mx
-            </a>
-          </p>
-        </div>
-
-        {/* Texto inferior */}
-        <p
-          className="text-dark"
-          style={{
-            fontSize: 'clamp(0.95rem, 2vw, 1.05rem)',
-            lineHeight: '1.7',
-            color: '#000',
-            textAlign: 'justify',
-          }}
-        >
-          Por favor, incluye tu nombre completo, CURP correcta y una breve
-          descripción del error para agilizar el proceso. Te ayudaremos a
-          corregir tu información lo antes posible.
-        </p>
-
-        {/* Botón continuar */}
-        <div className="text-center mt-5">
-          <button
-            className="btn fw-semibold"
-            style={{
-              backgroundColor: '#00146e',
-              color: 'white',
-              padding: 'clamp(10px, 2vw, 12px) clamp(40px, 8vw, 60px)',
-              fontSize: 'clamp(0.95rem, 2vw, 1.05rem)',
-              borderRadius: '50px',
-              transition: 'all 0.3s ease',
-            }}
-            onClick={() => navigate('/confirmacion-correccion')}
-            onMouseEnter={(e) =>
-              (e.currentTarget.style.backgroundColor = '#001080')
-            }
-            onMouseLeave={(e) =>
-              (e.currentTarget.style.backgroundColor = '#00146e')
-            }
-          >
-            Continuar
-          </button>
-        </div>
+          Continuar
+        </button>
       </div>
     </div>
   );
 };
 
 export default CorreccionDatos;
-
-
-
-
-
 
 

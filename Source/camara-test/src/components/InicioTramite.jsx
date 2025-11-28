@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { obtenerClientePorCurp } from "../api/clientes";
+import { obtenerSolicitudesPorCliente, crearSolicitud } from '../api/solicitudes';
 
 const InicioTramite = () => {
   const [curp, setCurp] = useState("");
@@ -10,35 +12,18 @@ const InicioTramite = () => {
 
   const terminosAceptados = localStorage.getItem("terminosAceptados");
   const privacidadAceptada = localStorage.getItem("privacidadAceptada");
+
   useEffect(() => {
-    if (terminosAceptados === "true") {
-      setAceptaTerminos(true);
-    } else {
-      setAceptaTerminos(false);
-    }
-    if (privacidadAceptada === "true") {
-      setAceptaPrivacidad(true);
-    } else {
-      setAceptaPrivacidad(false);
-    }
+    setAceptaTerminos(terminosAceptados === "true");
+    setAceptaPrivacidad(privacidadAceptada === "true");
   }, []);
 
   useEffect(() => {
-    if (aceptaTerminos) {
-      localStorage.setItem("terminosAceptados", "true");
-    } else {
-      localStorage.setItem("terminosAceptados", "false");
-    }
-
-    if (aceptaPrivacidad) {
-      localStorage.setItem("privacidadAceptada", "true");
-    } else {
-      localStorage.setItem("privacidadAceptada", "false");
-    }
+    localStorage.setItem("terminosAceptados", aceptaTerminos ? "true" : "false");
+    localStorage.setItem("privacidadAceptada", aceptaPrivacidad ? "true" : "false");
   }, [aceptaTerminos, aceptaPrivacidad]);
 
-  //regex para validar la curp
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const curpRegex =
       /^[A-Z]{4}\d{6}[HM](AS|BC|BS|CC|CL|CM|CS|CH|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QT|QR|SP|SL|SR|TC|TS|TL|VZ|YN|ZS)[A-Z]{3}[0-9A-Z]\d$/;
 
@@ -52,10 +37,67 @@ const InicioTramite = () => {
       return;
     }
 
-    localStorage.setItem("nombreUsuario", "");
+    // ✅ BUSCAR CLIENTE
+    const cliente = await obtenerClientePorCurp(curp);
+
+    if (!cliente) {
+      alert("No se encontró un cliente con esa CURP.");
+      return;
+    }
+
+    const nombreCompleto = `${cliente.nombre} ${cliente.apellidoPaterno || ""} ${cliente.apellidoMaterno || ""}`.trim();
+
+    localStorage.setItem("idCliente", cliente.id_cliente);
+    localStorage.setItem("nombreUsuario", nombreCompleto);
     localStorage.setItem("curpUsuario", curp);
 
+    alert(`Cliente encontrado: ${nombreCompleto}`);
     alert(`CURP enviada: ${curp}`);
+
+    // ✅ CONSULTAR SOLICITUDES
+    const solicitudes = await obtenerSolicitudesPorCliente(cliente.id_cliente);
+
+    if (solicitudes.length > 0) {
+      const ultima = solicitudes[solicitudes.length - 1];
+
+      // 🔹 GUARDAR SIEMPRE EL ID DE LA ÚLTIMA SOLICITUD
+      localStorage.setItem("idSolicitud", ultima.id_solicitud);
+
+      // ✅ ESTATUS 2 → VALIDADA
+      if (ultima.idEstatus === 2 ){
+        alert("✅ Tu trámite ya está validado.");
+        navigate("/final");
+        return;
+      }
+
+      // ✅ ESTATUS 3 → RECHAZADA
+      if (ultima.id_estatus === 3) {
+        alert("⚠️ Tu solicitud fue rechazada. Se generará un nuevo folio.");
+        const nueva = await crearSolicitud(cliente.id_cliente);
+
+        // 🔹 GUARDAR ID NUEVO
+        localStorage.setItem("idSolicitud", nueva.id_solicitud);
+
+        console.log("Nueva solicitud creada:", nueva);
+        navigate("/confirmacion");
+        return;
+      }
+
+      // ✅ ESTATUS 1 → EN PROCESO
+      if (ultima.id_estatus === 1) {
+        alert("🔄 Tienes un trámite en proceso, continúa.");
+        navigate("/confirmacion");
+        return;
+      }
+    }
+
+    // ✅ SIN solicitudes → crear nueva
+    const nueva = await crearSolicitud(cliente.id_cliente);
+
+    // 🔹 GUARDAR ID NUEVO
+    localStorage.setItem("idSolicitud", nueva.id_solicitud);
+
+    console.log("Primera solicitud creada:", nueva);
     navigate("/confirmacion");
   };
 
@@ -65,12 +107,11 @@ const InicioTramite = () => {
   };
 
   const handleCheckboxChange = (id) => {
-    if (id === "terms") {
-      setAceptaTerminos(!aceptaTerminos);
-    } else if (id === "privacy") {
-      setAceptaPrivacidad(!aceptaPrivacidad);
-    }
+    if (id === "terms") setAceptaTerminos(!aceptaTerminos);
+    if (id === "privacy") setAceptaPrivacidad(!aceptaPrivacidad);
   };
+
+  const botonHabilitado = curp.length === 18;
 
   return (
     <div
@@ -219,9 +260,11 @@ const InicioTramite = () => {
 
         {/* Botón continuar */}
         <button
+          type="button"
           onClick={handleSubmit}
+          disabled={!botonHabilitado}
           style={{
-            backgroundColor: "#021a72",
+            backgroundColor: botonHabilitado ? "#021a72" : "#7a86b8",
             color: "#fff",
             border: "none",
             width: "100%",
@@ -229,7 +272,8 @@ const InicioTramite = () => {
             borderRadius: "25px",
             fontWeight: "600",
             fontSize: "1rem",
-            cursor: "pointer",
+            cursor: botonHabilitado ? "pointer" : "not-allowed",
+            opacity: botonHabilitado ? 1 : 0.7,
           }}
         >
           Continuar
@@ -239,7 +283,6 @@ const InicioTramite = () => {
       {/* MODAL: Ventana sobrepuesta */}
       {showModalCurp && (
         <>
-          {/* overlay que cubre todo el viewport */}
           <div
             onClick={closeModal}
             style={{
@@ -251,7 +294,6 @@ const InicioTramite = () => {
             }}
           />
 
-          {/* modal centrado */}
           <div
             role="dialog"
             aria-modal="true"
@@ -296,9 +338,7 @@ const InicioTramite = () => {
                 margin: 0,
               }}
             >
-              Error: la CURP es inválida. Asegúrate de usar solo letras y
-              números sin espacios ni caracteres especiales y revisa que sean 18
-              caracteres.
+              Error: la CURP es inválida. Revisa que sean 18 caracteres.
             </p>
           </div>
         </>
@@ -308,3 +348,5 @@ const InicioTramite = () => {
 };
 
 export default InicioTramite;
+
+

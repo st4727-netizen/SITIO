@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { subirVideoConsentimiento } from "../api/video";
 
 const GrabarVideo = () => {
   const [stream, setStream] = useState(null);
@@ -9,6 +10,15 @@ const GrabarVideo = () => {
   const videoRef = useRef(null);
   const chunksRef = useRef([]);
   const navigate = useNavigate();
+
+  // ✅ Recuperar partes del nombre
+  const nombre = localStorage.getItem("nombreUsuario") || "";
+  const apellidoPaterno = localStorage.getItem("apellidoPaternoUsuario") || "";
+  const apellidoMaterno = localStorage.getItem("apellidoMaternoUsuario") || "";
+
+  // ✅ Construir nombre completo
+  const nombreCompleto = `${nombre} ${apellidoPaterno} ${apellidoMaterno}`.trim();
+
 
   useEffect(() => {
     navigator.mediaDevices
@@ -67,15 +77,17 @@ const GrabarVideo = () => {
       <div
         style={{
           position: "relative",
-          backgroundColor: "#34b8ff",
+          backgroundColor: "transparent",
         }}
       >
         <div style={styles.card}>
           <h2 style={styles.text}>
             Al momento de grabar, pronuncia la siguiente frase:
           </h2>
+
+          {/* ✅ Frase dinámica con el nombre */}
           <p style={styles.frase}>
-            “Yo (tu nombre completo) estoy de acuerdo en tramitar mi Afore en
+            “Yo, <strong>{nombreCompleto}</strong>, estoy de acuerdo en tramitar mi Afore en
             Afores Ricardo”
           </p>
         </div>
@@ -159,25 +171,10 @@ const styles = {
     top: "50%",
     left: "50%",
     transform: "translate(-50%, -50%)",
-    fontSize: "12vw", // Se adapta automáticamente al ancho de pantalla
+    fontSize: "12vw",
     color: "white",
     fontWeight: "bold",
     textShadow: "0 0 20px black",
-  },
-  btnGrabar: {
-    position: "absolute",
-    zIndex: 3,
-    bottom: "0px",
-    backgroundColor: "red",
-    color: "white",
-    borderRadius: "100%",
-    cursor: "pointer",
-    width: "60px",
-    height: "60px",
-    margin: "20px",
-    fontSize: "16px",
-    left: "50%",
-    transform: "translateX(-50%)",
   },
 };
 
@@ -206,20 +203,12 @@ const styles3 = {
     cursor: "pointer",
   },
 
-  btnActive: {
-    transform: "scale(0.95)",
-  },
-
   indicador: {
     width: "40px",
     height: "40px",
     borderRadius: "50%",
     background: "#ef4444",
     transition: "transform 150ms ease",
-  },
-
-  indicadorActive: {
-    transform: "scale(0.9)",
   },
 
   recordingButton: {
@@ -237,3 +226,4 @@ const styles3 = {
 };
 
 export default GrabarVideo;
+

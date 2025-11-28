@@ -6,17 +6,18 @@ const AforeForm = () => {
   const navigate = useNavigate();
 
   const [curp, setCurp] = useState('');
-    const [aceptaTerminos, setAceptaTerminos] = useState(false);
-    const [aceptaPrivacidad, setAceptaPrivacidad] = useState(false);
-    const [showModalCurp, setShowModalCurp] = useState(false);
-  
+  const [aceptaTerminos, setAceptaTerminos] = useState(false);
+  const [aceptaPrivacidad, setAceptaPrivacidad] = useState(false);
+  const [showModalCurp, setShowModalCurp] = useState(false);
+
+  // NUEVO: estado del modal de ubicación
+  const [showLocationModal, setShowLocationModal] = useState(false);
 
   const handleLocationRequest = () => {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         () => {
-          alert('Gracias, acceso a ubicación concedido.');
-          navigate('/tramite');
+          setShowLocationModal(true); // Abrir modal
         },
         (error) => {
           if (error.code === error.PERMISSION_DENIED) {
@@ -38,8 +39,68 @@ const AforeForm = () => {
         justifyContent: 'center',
         alignItems: 'center',
         padding: '20px',
+        position: 'relative',
       }}
     >
+
+      {/* ---------- MODAL DE UBICACIÓN ---------- */}
+      {showLocationModal && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+            backgroundColor: 'rgba(0,0,0,0.5)',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            zIndex: 9999,
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: '#fff',
+              padding: '30px',
+              borderRadius: '12px',
+              width: '90%',
+              maxWidth: '400px',
+              textAlign: 'center',
+              boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
+            }}
+          >
+            <h2 style={{ marginBottom: '20px', color: '#021a72', fontWeight: '700', fontSize: '1.5rem' }}>
+              Acceso concedido
+            </h2>
+
+            <p style={{ marginBottom: '30px', fontSize: '1.1rem', color: '#333' }}>
+              Gracias, acceso a ubicación concedido.
+            </p>
+
+            <button
+              onClick={() => {
+                setShowLocationModal(false);
+                navigate('/tramite');
+              }}
+              style={{
+                backgroundColor: '#021a72',
+                color: '#fff',
+                border: 'none',
+                borderRadius: '25px',
+                padding: '10px 40px',
+                fontSize: '1rem',
+                cursor: 'pointer',
+                fontWeight: '600',
+              }}
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      )}
+      {/* ---------------------------------------- */}
+
       <div
         style={{
           backgroundColor: '#fff',
@@ -98,10 +159,11 @@ const AforeForm = () => {
           ¿No estás registrado?{' '}
           <a
             href="#"
+            onClick={() => navigate('/registro')}
             style={{
               color: '#021a72',
               fontWeight: '600',
-              textDecoration: 'none',
+              textDecoration: 'underline',
             }}
           >
             Regístrate aquí

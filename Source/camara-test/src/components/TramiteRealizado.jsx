@@ -1,6 +1,11 @@
-import React from "react";
+import React, { useState } from "react";
+import { useLocation } from "react-router-dom";
 
 const TramiteRealizado = () => {
+  const location = useLocation();
+  const idSolicitud = localStorage.getItem("idSolicitud");
+  const folio = `ARF${String(idSolicitud).padStart(3, '0')}`;
+
   return (
     <div
       style={{
@@ -10,7 +15,7 @@ const TramiteRealizado = () => {
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        padding: "20px", // evita que se pegue a los bordes en móviles
+        padding: "20px",
         boxSizing: "border-box",
       }}
     >
@@ -21,23 +26,37 @@ const TramiteRealizado = () => {
           borderRadius: "10px",
           textAlign: "center",
           maxWidth: "600px",
-          width: "100%", // ocupa todo el ancho disponible hasta 600px
+          width: "100%",
         }}
       >
         <h2
           style={{
             color: "#021a72",
-            fontSize: "clamp(1rem, 4vw, 1.6rem)", // se adapta a la pantalla
+            fontSize: "clamp(1rem, 4vw, 1.6rem)",
             lineHeight: "1.5",
             fontWeight: "bold",
           }}
         >
-          El trámite se realizó de forma exitosa, por favor revisa tu correo
-          para ver el estatus
+          El trámite se realizó de forma exitosa
         </h2>
+
+        <p
+          style={{
+            marginTop: "20px",
+            fontSize: "1.2rem",
+            fontWeight: "bold",
+            color: "#021a72",
+          }}
+        >
+          {folio ? `Folio: ${folio}` : "Folio en proceso..."}
+        </p>
       </div>
     </div>
   );
 };
 
 export default TramiteRealizado;
+
+
+
+

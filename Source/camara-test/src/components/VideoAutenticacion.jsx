@@ -94,8 +94,15 @@ const VideoAutenticacion = () => {
           </div>
         </div>
 
-        {/* Botones */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "15px", alignItems: "center" }}>
+        {/* Botón Grabar (SE MANTIENE) */}
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "15px",
+            alignItems: "center",
+          }}
+        >
           <button
             style={{
               backgroundColor: "#27a9ff",
@@ -112,23 +119,6 @@ const VideoAutenticacion = () => {
           >
             Grabar
           </button>
-
-          <button
-            style={{
-              backgroundColor: "#021a72",
-              color: "#fff",
-              fontWeight: "600",
-              border: "none",
-              borderRadius: "50px",
-              width: "180px",
-              padding: "10px 0",
-              fontSize: "1rem",
-              cursor: "pointer",
-            }}
-            onClick={() => navigate("/final")}
-          >
-            Continuar
-          </button>
         </div>
       </div>
     </div>
@@ -136,10 +126,3 @@ const VideoAutenticacion = () => {
 };
 
 export default VideoAutenticacion;
-
-
-
-
-
-
-
