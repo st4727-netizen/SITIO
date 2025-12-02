@@ -6,12 +6,22 @@ const http = axios.create({
 
 export const subirVideoConsentimiento = async (file, idSolicitud) => {
   const formData = new FormData();
-  formData.append("file", file); // ← NOMBRE CORRECTO
-  formData.append("idSolicitud", idSolicitud);
 
- const response = await http.post("/upload", formData);
+  // 🔹 Siempre string, nunca number
+  formData.append("idSolicitud", Number(idSolicitud));
+
+  // 🔹 File correcto
+  formData.append("file", file);
+
+  const response = await http.post("/upload", formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+
   return response.data;
 };
+
 
 
 

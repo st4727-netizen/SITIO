@@ -24,38 +24,44 @@ const PrevisualizarVideo = () => {
   };
 
   const handleContinuar = async () => {
-  try {
-    const idSolicitud = localStorage.getItem('idSolicitud');
-    if (!idSolicitud) throw new Error('No hay idSolicitud en localStorage');
-    if (!videoBlob) throw new Error('No hay video disponible para subir');
+    try {
+      const idSolicitud = localStorage.getItem('idSolicitud');
+      console.log("📌 ID SOLICITUD EN LOCALSTORAGE:", idSolicitud);
 
-    // 🔹 Convertir Blob → File
-    const archivo = new File([videoBlob], "video_consentimiento.mp4", {
-      type: "video/mp4",
-    });
+      if (!idSolicitud || idSolicitud === "undefined") {
+        alert("Hubo un error con tu solicitud. Regresa al inicio.");
+        console.error("⛔ idSolicitud inválido:", idSolicitud);
+        return;
+      }
 
-    // 1️⃣ Subir video
-    await subirVideoConsentimiento(archivo, idSolicitud);
-    console.log('✅ Video subido correctamente');
+      if (!videoBlob) throw new Error('No hay video disponible para subir');
 
-    // 2️⃣ Actualizar estatus
-    await axios.put(
-      `http://localhost:8082/solicitudes/${idSolicitud}`,
-      { idEstatus: 2 },
-      { headers: { 'Content-Type': 'application/json' } }
-    );
-    console.log('✅ Estatus actualizado a 2 (finalizado)');
+      // 🔹 Convertir Blob → File
+      const archivo = new File([videoBlob], "video_consentimiento.mp4", {
+        type: "video/mp4",
+      });
 
-    // 3️⃣ Navegar
-    navigate('/final', {
-      state: { idSolicitud }
-    });
+      // 1️⃣ Subir video
+      await subirVideoConsentimiento(archivo, idSolicitud);
+      console.log('✅ Video subido correctamente');
 
-  } catch (error) {
-    console.error('Error al continuar:', error);
-  }
-};
+      // 2️⃣ Actualizar estatus
+      await axios.put(
+        `http://localhost:8082/solicitudes/${idSolicitud}`,
+        { id_estatus: 2 }
+      );
 
+      console.log('✅ Estatus actualizado a 2 (finalizado)');
+
+      // 3️⃣ Navegar
+      navigate('/final', {
+        state: { idSolicitud }
+      });
+
+    } catch (error) {
+      console.error('Error al continuar:', error);
+    }
+  };
 
   return (
     <div style={styles.container}>
@@ -142,5 +148,6 @@ const styles = {
 };
 
 export default PrevisualizarVideo;
+
 
 

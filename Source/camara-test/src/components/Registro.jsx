@@ -34,8 +34,10 @@ const Registro = () => {
         estado: true
       };
 
-      console.log("🟢 Registrando nuevo cliente...");
+      console.log("🟢 Datos que se van a enviar:", datosCliente);
       const nuevoCliente = await crearCliente(datosCliente);
+
+      console.log("🟢 Respuesta del backend:", nuevoCliente);
 
       // ✅ Guardar info del cliente para pantallas siguientes
       localStorage.setItem("idCliente", nuevoCliente.id_cliente);
@@ -50,8 +52,13 @@ const Registro = () => {
       navigate("/");
 
     } catch (error) {
-      console.error(error);
-      alert("Ocurrió un error ❌");
+      if (error.response) {
+        console.error("💥 ERROR AL CREAR CLIENTE - RESPONSE:", error.response);
+        alert(`Ocurrió un error ❌: ${error.response.data?.mensaje || error.response.statusText}`);
+      } else {
+        console.error("💥 ERROR AL CREAR CLIENTE:", error);
+        alert("Ocurrió un error ❌");
+      }
     }
   };
 

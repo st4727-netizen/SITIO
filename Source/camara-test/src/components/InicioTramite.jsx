@@ -61,7 +61,7 @@ const InicioTramite = () => {
       const ultima = solicitudes[solicitudes.length - 1];
 
       // 🔹 GUARDAR SIEMPRE EL ID DE LA ÚLTIMA SOLICITUD
-      localStorage.setItem("idSolicitud", ultima.id_solicitud);
+      localStorage.setItem("idSolicitud", ultima.idSolicitud);
 
       // ✅ ESTATUS 2 → VALIDADA
       if (ultima.idEstatus === 2 ){
@@ -71,12 +71,12 @@ const InicioTramite = () => {
       }
 
       // ✅ ESTATUS 3 → RECHAZADA
-      if (ultima.id_estatus === 3) {
+      if (ultima.idEstatus === 3) {
         alert("⚠️ Tu solicitud fue rechazada. Se generará un nuevo folio.");
         const nueva = await crearSolicitud(cliente.id_cliente);
 
         // 🔹 GUARDAR ID NUEVO
-        localStorage.setItem("idSolicitud", nueva.id_solicitud);
+        localStorage.setItem("idSolicitud", nueva.idSolicitud);
 
         console.log("Nueva solicitud creada:", nueva);
         navigate("/confirmacion");
@@ -84,7 +84,7 @@ const InicioTramite = () => {
       }
 
       // ✅ ESTATUS 1 → EN PROCESO
-      if (ultima.id_estatus === 1) {
+      if (ultima.idEstatus === 1) {
         alert("🔄 Tienes un trámite en proceso, continúa.");
         navigate("/confirmacion");
         return;
@@ -95,7 +95,7 @@ const InicioTramite = () => {
     const nueva = await crearSolicitud(cliente.id_cliente);
 
     // 🔹 GUARDAR ID NUEVO
-    localStorage.setItem("idSolicitud", nueva.id_solicitud);
+    localStorage.setItem("idSolicitud", nueva.idSolicitud);
 
     console.log("Primera solicitud creada:", nueva);
     navigate("/confirmacion");

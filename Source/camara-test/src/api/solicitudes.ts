@@ -6,25 +6,14 @@ const http = axios.create({
 
 // Crear solicitud (solo UNA VEZ)
 export const crearSolicitud = async (idCliente: number) => {
-  try {
-    const payload = {
-      idCliente,
-      idEstatus: 1,
-      fecha: new Date().toISOString().slice(0, 19),
-      estado: true,
-    };
+  const response = await http.post("", {
+    idCliente,
+    idEstatus: 1,
+    fecha: new Date().toISOString().slice(0, 19),
+    estado: true
+  });
 
-    console.log("📤 Payload ENVIADO:", payload);
-
-    const response = await http.post("", payload);
-
-    console.log("📥 Respuesta:", response.data);
-
-    return response.data;
-  } catch (error: any) {
-    console.error("❌ Error creando solicitud:", error.response?.data || error.message);
-    throw error;
-  }
+  return response.data; // 👈 ESTE ES EL BUENO
 };
 
 export const obtenerSolicitudesPorCliente = async (idCliente: number) => {
@@ -42,7 +31,7 @@ export const obtenerSolicitudesPorCliente = async (idCliente: number) => {
 export const actualizarEstatusSolicitud = async (idSolicitud: number, idEstatus: number) => {
   try {
     const payload = {
-      id_estatus: idEstatus, // ⬅️ nombre EXACTO del backend
+      idEstatus: idEstatus, // ⬅️ nombre EXACTO del backend
     };
 
     console.log("📤 Actualizando ID", idSolicitud, "→", payload);
