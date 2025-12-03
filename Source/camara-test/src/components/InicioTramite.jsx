@@ -56,6 +56,17 @@ const InicioTramite = () => {
 
     // ✅ CONSULTAR SOLICITUDES
     const solicitudes = await obtenerSolicitudesPorCliente(cliente.id_cliente);
+    console.log("📌 SOLICITUDES RECIBIDAS EN InicioTramite.jsx:", solicitudes);
+
+    // Buscar si ya existe una solicitud finalizada
+    const solicitudFinalizada = solicitudes.find(s => s.id_estatus === 2);
+
+    if (solicitudFinalizada) {
+      console.log("✅ Solicitud ya finalizada, redirigiendo al final...");
+      localStorage.setItem("idSolicitud", solicitudFinalizada.idSolicitud);
+      return navigate("/final");
+    }
+
 
     if (solicitudes.length > 0) {
       const ultima = solicitudes[solicitudes.length - 1];
@@ -64,11 +75,18 @@ const InicioTramite = () => {
       localStorage.setItem("idSolicitud", ultima.idSolicitud);
 
       // ✅ ESTATUS 2 → VALIDADA
-      if (ultima.idEstatus === 2 ){
-        alert("✅ Tu trámite ya está validado.");
-        navigate("/final");
-        return;
-      }
+     if (ultima.idEstatus === 2 ){
+      alert("✅ Tu trámite ya está validado.");
+
+      navigate("/final", { 
+        state: { 
+          folio: ultima.idSolicitud 
+        }
+      });
+
+      return;
+     }
+
 
       // ✅ ESTATUS 3 → RECHAZADA
       if (ultima.idEstatus === 3) {

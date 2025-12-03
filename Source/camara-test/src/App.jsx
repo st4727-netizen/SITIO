@@ -19,24 +19,10 @@ import Registro from './components/Registro'; //pantalla para registrarse
 import CorreccionEnviada from './components/CorreccionEnviada';
 import CorreccionDatos from './components/CorreccionDatos';
 
-// ⬇️ NUEVOS IMPORTS (no afectan nada)
-import ExitGuard from './ExitGuard';
-import ExitBeacon from './ExitBeacon'; 
-import { rechazarSolicitud } from './api/solicitudes';
+
 
 const App = () => {
   return (
-   <>
-      {/* ⬇️ MONITOREA TODA LA LANDING */}
-      <ExitGuard
-        onReject={() =>
-          rechazarSolicitud(Number(localStorage.getItem("idSolicitud")))
-        }
-      />
-
-      {/* ⬇️ Detecta cuando el usuario cierra la pestaña o deja la página */}
-    <ExitBeacon idSolicitud={Number(localStorage.getItem("idSolicitud"))} />
-
     <Router>
       <Routes>
         <Route path="/" element={<AforeForm />} /> 
@@ -59,7 +45,6 @@ const App = () => {
         <Route path="/correccion" element={<CorreccionDatos />} />
       </Routes>
     </Router>
-    </>
   );
 }
 

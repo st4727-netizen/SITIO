@@ -3,8 +3,20 @@ import { useLocation } from "react-router-dom";
 
 const TramiteRealizado = () => {
   const location = useLocation();
-  const idSolicitud = localStorage.getItem("idSolicitud");
-  const folio = `ARF${String(idSolicitud).padStart(3, '0')}`;
+
+  // 🔥 Folio que viene desde navigate("/final", { state: { folio } })
+  const folioDesdeNavigate = location.state?.folio;
+
+  // 🔥 Folio que ya usabas antes (localStorage)
+  const idSolicitudLocal = localStorage.getItem("idSolicitud");
+
+  // 🔥 Elegir cuál folio mostrar (si viene desde navigate lo usamos)
+  const folioBase = folioDesdeNavigate ?? idSolicitudLocal;
+
+  // 🔥 Armado del folio final
+  const folio = folioBase
+    ? `ARF${String(folioBase).padStart(3, "0")}`
+    : null;
 
   return (
     <div
@@ -56,7 +68,3 @@ const TramiteRealizado = () => {
 };
 
 export default TramiteRealizado;
-
-
-
-
